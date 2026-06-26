@@ -66,13 +66,16 @@ class LineageNode(BaseModel):
     id: str
     name: str
     type: str
+    metadata: dict[str, Any] = Field(default_factory=dict)
 
 
 class LineageEdge(BaseModel):
     source: str
     target: str
+    relationship: str = "FLOWS_TO"
     source_name: str | None = None
     target_name: str | None = None
+    metadata: dict[str, Any] = Field(default_factory=dict)
 
 
 class LineageResponse(BaseModel):

@@ -1,58 +1,122 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+@import "@xyflow/react/dist/style.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --background: #0f172a;
-  --foreground: #f8fafc;
-  --card: #1e293b;
-  --border: #334155;
-  --accent: #6366f1;
-  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --background: #0c0a09;
+  --foreground: #fafaf9;
+  --card: #1c1917;
+  --border: #3f3a36;
+  --accent: #f59e0b;
+  --accent-muted: #fbbf24;
+  --gradient-1: #0c0a09;
+  --gradient-2: #1a1510;
+  --gradient-3: #3d2f14;
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
 }
 
 body {
   color: var(--foreground);
-  background: #0f172a;
+  background: var(--background);
   min-height: 100vh;
 }
 
-::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: #0f172a; }
-::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: #475569; }
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #57534e;
+}
+
+/* Landing page animated gradient — theme override without touching components */
+.min-h-screen.overflow-hidden.text-white .animate-gradient.opacity-70 {
+  background: linear-gradient(
+    -45deg,
+    var(--gradient-1),
+    var(--gradient-2),
+    var(--gradient-3),
+    var(--gradient-1)
+  ) !important;
+  background-size: 400% 400% !important;
+}
 
 .card {
-  @apply rounded-xl border border-slate-700/50 bg-slate-800/60 backdrop-blur-sm shadow-xl;
+  @apply rounded-xl border border-slate-700/40 bg-slate-900/70 backdrop-blur-sm shadow-xl shadow-black/20;
 }
 
 .btn-primary {
-  @apply rounded-lg bg-brand-600 px-4 py-2 font-medium text-white transition hover:bg-brand-700 disabled:opacity-50 disabled:cursor-not-allowed;
+  @apply rounded-lg bg-brand-600 px-4 py-2 font-medium text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 .input {
-  @apply w-full rounded-lg border border-slate-600 bg-slate-900/80 px-4 py-2 text-slate-100 placeholder-slate-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500;
+  @apply w-full rounded-lg border border-slate-600 bg-slate-950/80 px-4 py-2 text-slate-100 placeholder-slate-500 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500;
 }
 
 .badge {
   @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
 }
 
-.badge-pass { @apply bg-emerald-500/20 text-emerald-400; }
-.badge-warning { @apply bg-amber-500/20 text-amber-400; }
-.badge-critical { @apply bg-red-500/20 text-red-400; }
-.badge-high { @apply bg-red-500/20 text-red-400; }
-.badge-medium { @apply bg-amber-500/20 text-amber-400; }
-.badge-low { @apply bg-emerald-500/20 text-emerald-400; }
-.badge-unknown { @apply bg-slate-500/20 text-slate-400; }
+.badge-pass {
+  @apply bg-emerald-500/20 text-emerald-400;
+}
+.badge-warning {
+  @apply bg-amber-500/20 text-amber-400;
+}
+.badge-critical {
+  @apply bg-red-500/20 text-red-400;
+}
+.badge-high {
+  @apply bg-red-500/20 text-red-400;
+}
+.badge-medium {
+  @apply bg-amber-500/20 text-amber-400;
+}
+.badge-low {
+  @apply bg-emerald-500/20 text-emerald-400;
+}
+.badge-unknown {
+  @apply bg-slate-500/20 text-slate-400;
+}
 
 @keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
 }
 
 .animate-shimmer {
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+  background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.06), transparent);
   background-size: 200% 100%;
   animation: shimmer 2s infinite;
+}
+
+/* React Flow — align controls with warm obsidian theme */
+.react-flow__controls {
+  border-color: var(--border) !important;
+  background: var(--card) !important;
+}
+.react-flow__controls button {
+  background: var(--card) !important;
+  border-color: var(--border) !important;
+  color: var(--foreground) !important;
+}
+.react-flow__controls button:hover {
+  background: #292524 !important;
+}
+.react-flow__minimap {
+  background: var(--background) !important;
 }

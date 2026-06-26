@@ -147,48 +147,19 @@ async def upload_dataset(
         },
     )
 
-    # Create metadata asset
-asset_response = await metadata_service.create_asset(
-    db,
-    payload,
-    organization_id=org.id,
-)
-
-# Reload asset with all columns
-result = await db.execute(
-    select(DataAsset)
-    .options(selectinload(DataAsset.columns))
-    .where(DataAsset.asset_id == asset_id)
-)
-db_asset = result.scalar_one()
-
-# -------------------------------------------------
-# Enterprise Neo4j Knowledge Graph
-# -------------------------------------------------
-
-try:
-    lineage_service.create_organization(
-        org.org_id,
-        org.name,
+    await metadata_service.create_asset(
+        db,
+        payload,
+        organization_id=org.id,
     )
 
-    lineage_service.create_dataset(
-        db_asset,
+    result = await db.execute(
+        select(DataAsset)
+        .options(selectinload(DataAsset.columns))
+        .where(DataAsset.asset_id == asset_id)
     )
+    db_asset = result.scalar_one()
 
-    for column in db_asset.columns:
-        lineage_service.create_column(
-            asset_id,
-            column,
-        )
-
-    lineage_service.connect_org_dataset(
-        org.org_id,
-        asset_id,
-    )
-
-except Exception as exc:
-    print("Neo4j Graph Error:", exc)
     await pii_service.scan_asset_columns(db, db_asset)
     checks = await quality_service.run_checks_for_asset(db, db_asset)
 
@@ -214,27 +185,33 @@ except Exception as exc:
     )
     db.add(upload_record)
 
-    lineage_service.register_lineage(
-        f"upload_{upload_id}",
-        asset_id,
-        safe_name,
-        asset_name,
-        "upload",
-        "dataset",
-    )
+    try:
+        lineage_service.create_organization(org.org_id, org.name)
+        lineage_service.create_dataset(db_asset)
+        lineage_service.register_lineage(
+            f"upload_{upload_id}",
+            asset_id,
+            safe_name,
+            asset_name,
+            "upload",
+            "dataset",
+        )
+        lineage_service.connect_org_dataset(org.org_id, asset_id)
+        for column in db_asset.columns:
+            lineage_service.create_column(asset_id, column)
+        for check in checks:
+            lineage_service.create_quality(asset_id, check)
+    except Exception as exc:
+        print("Neo4j Graph Error:", exc)
 
-    # Commit all changes
     await db.commit()
 
-    # Reload asset with columns eagerly loaded
     result = await db.execute(
         select(DataAsset)
         .options(selectinload(DataAsset.columns))
         .where(DataAsset.id == db_asset.id)
     )
     db_asset = result.scalar_one()
-
-    # Convert to response
     asset_response = metadata_service._to_response(db_asset)
 
     return UploadDatasetResponse(

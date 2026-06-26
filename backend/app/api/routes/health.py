@@ -7,7 +7,7 @@ from sqlalchemy import text
 
 from app.core.config import get_settings
 from app.core.database import AsyncSessionLocal
-from app.core.neo4j_client import get_neo4j
+from app.core.neo4j_client import InMemoryNeo4j, get_neo4j
 from app.core.qdrant_client import get_qdrant
 from app.models.schemas import HealthResponse
 
@@ -37,7 +37,10 @@ async def _check_redis() -> str:
 
 def _check_neo4j() -> str:
     try:
-        get_neo4j().run_query("RETURN 1 AS ok")
+        client = get_neo4j()
+        if isinstance(client, InMemoryNeo4j):
+            return "fallback: using in-memory lineage graph"
+        client.run_query("RETURN 1 AS ok")
         return "healthy"
     except Exception as exc:
         return f"unhealthy: {exc}"

@@ -40,3 +40,5 @@ postgres_data/
 neo4j_data/
 qdrant_data/
 redis_data/
+backend/governance.db
+backend/uploads/

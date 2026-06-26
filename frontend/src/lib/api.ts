@@ -44,8 +44,15 @@ export interface DataAsset {
 
 export interface LineageData {
   root_id: string;
-  nodes: Array<{ id: string; name: string; type: string }>;
-  edges: Array<{ source: string; target: string; source_name?: string; target_name?: string }>;
+  nodes: Array<{ id: string; name: string; type: string; metadata?: Record<string, unknown> }>;
+  edges: Array<{
+    source: string;
+    target: string;
+    relationship?: string;
+    source_name?: string;
+    target_name?: string;
+    metadata?: Record<string, unknown>;
+  }>;
 }
 
 export interface QualityCheck {
